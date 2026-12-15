@@ -1,6 +1,6 @@
 {
     "name": "argon_one",
-    "image": "mcr.microsoft.com/devcontainers/python:3.13",
+    "image": "mcr.microsoft.com/devcontainers/python:3.14",
     "postCreateCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh && sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg libturbojpeg0 libpcap-dev && export PATH=\"$HOME/.local/bin:$PATH\" && scripts/setup",
     "forwardPorts": [
         8123

@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Python**: 3.13.2+
+- **Python**: 3.14.2+
 - **Git**
 - **[uv](https://docs.astral.sh/uv/)** — package manager and virtual
   environment tool
@@ -29,7 +29,7 @@ environment with all dependencies pre-installed.
 
 2. **Open in VS Code** and select **Reopen in Container** when prompted (or run
    `Dev Containers: Reopen in Container` from the command palette). The
-   container image is `mcr.microsoft.com/devcontainers/python:3.13`.
+   container image is `mcr.microsoft.com/devcontainers/python:3.14`.
 
 3. **Wait for setup** — the `scripts/setup` post-create command runs
    `uv sync` to install all dependencies into `.venv` automatically.
@@ -136,15 +136,15 @@ Dependencies are declared in `pyproject.toml` and locked in `uv.lock`.
 
 | Package | Version | Purpose |
 |---|---|---|
-| `homeassistant` | 2026.1.1 | HA Core (runtime) |
-| `smbus2` | 0.6.0 | I2C communication |
-| `colorlog` | 6.10.1 | HA logging dependency |
+| `homeassistant` | 2026.12.2 | HA Core (runtime) |
+| `smbus2` | 0.6.1 | I2C communication |
+| `colorlog` | 6.12.0 | HA logging dependency |
 
 **Dev (dependency group `dev`):**
 
 | Package | Purpose |
 |---|---|
-| `pytest` + `pytest-homeassistant-custom-component` | Test framework |
+| `pytest` + `pytest-homeassistant` | Test framework |
 | `pytest-cov` + `pytest-asyncio` | Coverage and async support |
 | `mypy` | Static type checking |
 | `ruff` | Linter and formatter |
@@ -227,7 +227,7 @@ consistency. This validation also runs automatically in CI (see below).
 
 ### Running tests
 
-The test suite uses `pytest` with `pytest-homeassistant-custom-component`.
+The test suite uses `pytest` with `pytest-homeassistant`.
 
 ```bash
 scripts/test

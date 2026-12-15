@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.argon_one.const import (
     CASE_TYPE_CLASSIC,
@@ -15,11 +15,6 @@ from custom_components.argon_one.const import (
     CONF_TEMP_SENSOR,
     DOMAIN,
 )
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Enable custom integrations for all tests."""
 
 
 @pytest.fixture

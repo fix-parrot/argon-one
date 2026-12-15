@@ -1,6 +1,6 @@
 {
     "name": "Argon ONE",
-    "homeassistant": "2026.1",
+    "homeassistant": "2026.9.0",
     "hacs": "2.0.5",
     "render_readme": true,
     "zip_release": true,
