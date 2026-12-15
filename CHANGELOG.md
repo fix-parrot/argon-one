@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Support Home Assistant 2026.12: require Python 3.14.2+, use `probatio` for config flow schemas, and use typed `DeviceInfo`
+- Migrate tests to `pytest-homeassistant` and raise minimum Home Assistant version to 2026.9.0
+
 ## [0.3.0] - 2026-08-15
 
 ### Added

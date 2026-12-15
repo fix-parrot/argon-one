@@ -16,18 +16,18 @@ Installed via HACS as a custom integration. Configured through the HA UI
 
 ## Technical Context
 
-- **Language/Version**: Python 3.13.2+
-- **Primary Dependencies**: `homeassistant==2026.1.1` (core),
-  `smbus2==0.6.0` (I2C), `voluptuous` (config/options flow validation,
+- **Language/Version**: Python 3.14.2+
+- **Primary Dependencies**: `homeassistant==2026.12.2` (core),
+  `smbus2==0.6.1` (I2C), `probatio` (config/options flow validation,
   transitive via HA)
 - **Package Manager**: `uv` — dependencies in `pyproject.toml`, locked in
   `uv.lock`, virtual env in `.venv`
 - **Storage**: Home Assistant config entries and options (managed by HA Core)
-- **Testing**: `pytest` + `pytest-homeassistant-custom-component==0.13.306`
-  (84 tests, 92% coverage)
+- **Testing**: `pytest` + `pytest-homeassistant==2026.12.2`
+  (93 tests, 93% coverage)
 - **Target Platform**: Home Assistant OS on Raspberry Pi 3/4/5
-- **Project Type**: single — custom HA integration, installed via HACS
-- **Min HA Version**: 2026.1
+- **Project Type**: single — custom HA integration, installed via Marketplace
+- **Min HA Version**: 2026.9
 - **IoT Class**: `assumed_state` (no read-back from device)
 - **Performance Goals**: I2C command < 100 ms, never blocks the event loop
 - **Constraints**: All I2C ops are blocking → must use
@@ -205,8 +205,8 @@ step. The integration is loaded by HA at runtime.
 
 ### Testing
 
-- **Framework**: `pytest` + `pytest-homeassistant-custom-component`
-- **Coverage**: 92% (84 tests)
+- **Framework**: `pytest` + `pytest-homeassistant`
+- **Coverage**: 93% (93 tests)
 - **Mock strategy**: `conftest.py` patches `custom_components.argon_one.SMBus`
   and `smbus2.SMBus` via a `mock_smbus` fixture
 - **Test files**:

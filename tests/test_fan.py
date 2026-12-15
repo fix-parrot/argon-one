@@ -9,7 +9,7 @@ from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers.restore_state import StoredState, async_get
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.argon_one.const import (
     DEFAULT_FAN_SPEED,
@@ -32,7 +32,7 @@ async def _seed_last_state(
     hass: HomeAssistant, state: str, attributes: dict[str, object]
 ) -> None:
     """Seed a stored state so the fan restores it on setup."""
-    async_get(hass).last_states[FAN_ENTITY_ID] = StoredState(
+    async_get(hass).last_states_by_entity_id[FAN_ENTITY_ID] = StoredState(
         State(FAN_ENTITY_ID, state, attributes),
         None,
         dt_util.utcnow(),

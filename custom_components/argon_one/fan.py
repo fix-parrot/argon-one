@@ -12,6 +12,7 @@ from homeassistant.components.fan import (
     FanEntityFeature,
 )
 from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
 
@@ -77,16 +78,16 @@ class ArgonOneFan(FanEntity, RestoreEntity):
             self._attr_preset_modes = list(PRESET_MODES)
         self._attr_supported_features = features
 
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, entry.entry_id)},
-            "name": "Argon ONE",
-            "manufacturer": "Argon Forty",
-            "model": (
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name="Argon ONE",
+            manufacturer="Argon Forty",
+            model=(
                 "Argon ONE V3/V5 (Pi 5)"
                 if self._case_type == CASE_TYPE_PI5
                 else "Argon ONE Classic (Pi 3/4)"
             ),
-        }
+        )
 
     async def async_added_to_hass(self) -> None:
         """Restore the last known fan state after a restart."""
