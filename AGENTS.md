@@ -11,7 +11,7 @@ Fan preset modes (Silent, Default, Performance) provide automatic
 temperature-based speed control with hysteresis when a temperature sensor is
 configured via the options flow.
 
-Installed via HACS as a custom integration. Configured through the HA UI
+Installed via Marketplace or HACS as a custom integration. Configured through the HA UI
 (config flow + options flow). No YAML configuration.
 
 ## Technical Context
@@ -26,7 +26,7 @@ Installed via HACS as a custom integration. Configured through the HA UI
 - **Testing**: `pytest` + `pytest-homeassistant==2026.12.2`
   (93 tests, 93% coverage)
 - **Target Platform**: Home Assistant OS on Raspberry Pi 3/4/5
-- **Project Type**: single — custom HA integration, installed via Marketplace
+- **Project Type**: single — custom HA integration, installed via Marketplace or HACS
 - **Min HA Version**: 2026.9
 - **IoT Class**: `assumed_state` (no read-back from device)
 - **Performance Goals**: I2C command < 100 ms, never blocks the event loop
@@ -54,6 +54,10 @@ Installed via HACS as a custom integration. Configured through the HA UI
 │       ├── tag.yml              # Auto-tag + release on merged bump PR
 │       ├── test.yml             # Pytest + coverage CI
 │       └── validate.yml         # Hassfest + HACS validation CI
+├── branding/
+│   ├── icon.svg                 # Brand icon
+│   ├── logo.svg                 # Logo
+│   └── social-preview.png       # Social preview image (1280x640)
 ├── config/
 │   └── configuration.yaml       # HA dev config (mock temp sensor + debug logging)
 ├── custom_components/argon_one/ # HA custom integration package
@@ -63,8 +67,16 @@ Installed via HACS as a custom integration. Configured through the HA UI
 │   ├── fan.py                   # FanEntity: speed control, preset modes, sensor tracking
 │   ├── switch.py                # SwitchEntity: Always ON mode (Classic only)
 │   ├── manifest.json            # Integration metadata
+│   ├── brand/
+│   │   ├── icon.png             # Brand icon
+│   │   ├── icon@2x.png          # Brand icon (2x)
+│   │   ├── logo.png             # Brand logo
+│   │   └── logo@2x.png          # Brand logo (2x)
 │   └── translations/
 │       └── en.json              # English strings for config & options flows
+├── docs/
+│   ├── TROUBLESHOOTING.md       # I2C, preset, and setup problems
+│   └── EXAMPLES.md              # Service, dashboard, and automation examples
 ├── testing/
 │   └── mock_smbus2/
 │       └── smbus2.py            # Fake SMBus for devcontainer (logs I2C calls)
@@ -133,7 +145,9 @@ step. The integration is loaded by HA at runtime.
 7. **Typed config entry** — use `ArgonOneConfigEntry` (defined in `__init__.py`)
    which is `ConfigEntry[SMBus]`. Access the bus via `entry.runtime_data`.
 8. **Error handling** — on I2C `OSError`, set `_attr_available = False` and
-   call `self.async_write_ha_state()`. Restore on next successful operation.
+   call `self.async_write_ha_state()`. Home Assistant skips service calls to
+   unavailable entities; a restart or reload restores them, and a fan with an
+   active preset recovers on a sensor update.
 9. **Options flow with reload** — `ArgonOneOptionsFlow` extends
    `OptionsFlowWithReload`. Changing the temperature sensor causes full
    platform reload; fan reads sensor entity from `entry.options` at init.
