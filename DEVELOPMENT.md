@@ -397,16 +397,18 @@ The case is not responding at address `0x1A`. Check:
 
 ### Integration loads but fan does not spin
 
-- Fan does not physically spin below ~10% speed
+- Fan does not physically spin below 10% speed
 - Check HA logs for I2C errors: `grep argon_one /config/home-assistant.log`
 - Verify the correct case type was selected (Classic vs Pi 5 use different I2C
   protocols)
 
 ### `IOError` in logs after setup
 
-The I2C bus may be busy or the case disconnected. The entity will show as
-`unavailable` in HA. It recovers automatically on the next successful I2C
-operation.
+The I2C bus may be busy or the case disconnected. The affected entity shows
+as `unavailable` in HA. Home Assistant skips service calls to unavailable
+entities. Restart Home Assistant or reload the integration after a hardware
+check. A fan with an active preset also recovers when its temperature sensor
+updates.
 
 ## Additional Resources
 

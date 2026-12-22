@@ -1,10 +1,16 @@
 {
   "domain": "argon_one",
   "name": "Argon ONE",
+  "categories": [
+    "climate.fans_ventilation"
+  ],
   "codeowners": [
     "@fix-parrot"
   ],
   "config_flow": true,
+  "connectivity": [
+    "host"
+  ],
   "documentation": "https://github.com/fix-parrot/argon-one",
   "integration_type": "device",
   "iot_class": "assumed_state",

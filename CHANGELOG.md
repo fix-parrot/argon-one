@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added integration categories and connectivity metadata to `manifest.json`
+  for the Marketplace.
+
 ## [0.4.0] - 2026-12-15
 
 ### Changed

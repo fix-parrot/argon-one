@@ -1,9 +1,14 @@
 # Argon ONE — Home Assistant Integration
 
+[![GitHub release](https://img.shields.io/github/v/release/fix-parrot/argon-one)](https://github.com/fix-parrot/argon-one/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.9%2B-blue)](https://www.home-assistant.io/)
+
 Custom integration for [Argon ONE](https://argon40.com/) Raspberry Pi cases.
-Controls the built-in fan (speed 0–100%) and power mode via I2C bus. Supports
-automatic temperature-based fan control with preset modes (Silent, Default,
-Performance).
+Controls the built-in fan (speed 0–100%) and, on Classic cases, the power mode
+via I2C bus. Supports automatic temperature-based fan control with preset modes
+(Silent, Default, Performance). The integration does not read state from the
+case: entities show the values sent to the hardware.
 
 ## Supported Cases
 
@@ -14,50 +19,37 @@ Performance).
 | Argon ONE V3 | Pi 5 | ✅ | ❌ (hardware jumper) | ✅ |
 | Argon ONE V5 | Pi 5 | ✅ | ❌ (hardware jumper) | ❌ [Help wanted](https://github.com/fix-parrot/argon-one/issues) |
 
-> **Note:** If you have a Classic (V1) case or an Argon ONE V5,
-> please check the [open issues](https://github.com/fix-parrot/argon-one/issues)
-> — your help with testing is very welcome!
-
-## Key Concepts
-
-- **Fan speed** — direct percentage control (0–100%) of the case fan via I2C.
-  The fan physically does not spin below ~10%.
-- **Preset modes** — automatic temperature-based speed profiles (Silent,
-  Default, Performance). The fan adjusts speed in real time based on a
-  temperature sensor you configure. Requires a temperature sensor entity in
-  Home Assistant (e.g., `sensor.system_monitor_processor_temperature`).
-- **Hysteresis** — when a preset is active, the fan speed only decreases when
-  the temperature drops 2 °C below the threshold, preventing rapid on/off
-  cycling.
-- **Always ON mode** (Classic cases only) — controls the power behavior: when
-  enabled, the Pi starts automatically when power is applied; when disabled, a
-  button press is required. Pi 5 cases use a hardware jumper for this.
-- **I2C** — the communication bus between the Pi and the Argon ONE board. Must
-  be enabled before installing the integration.
-
 ## Prerequisites
 
-**Enable I2C** on your Raspberry Pi before installing the integration. Disabled
-I2C will prevent the integration from working.
+**Enable I2C** on your Raspberry Pi before installing the integration.
 
-### Home Assistant OS
+On Home Assistant OS, install the [HassOS I2C Configurator](https://community.home-assistant.io/t/add-on-hassos-i2c-configurator/264167)
+add-on and click **Start**. The add-on enables I2C and reboots the system.
+For a manual configuration, follow the [Home Assistant documentation](https://www.home-assistant.io/common-tasks/os).
 
-**Recommended:** Install the [HassOS I2C Configurator](https://community.home-assistant.io/t/add-on-hassos-i2c-configurator/264167)
-add-on and click **Start**. The add-on will automatically enable I2C and
-reboot your system.
-
-**Alternative:** Follow the [official Home Assistant documentation](https://www.home-assistant.io/common-tasks/os)
-for manual I2C configuration.
-
-After enabling I2C, verify it's available:
+Verify that the bus exists:
 
 ```bash
 ls /dev/i2c-1
 ```
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### HACS (Recommended)
+[![Open Argon ONE in HACS or the Marketplace on your Home Assistant instance.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=fix-parrot&repository=argon-one&category=integration)
+
+### Marketplace (Home Assistant 2026.11 or newer)
+
+If the Marketplace does not list Argon ONE, add it from a link:
+
+1. Go to **Settings** → **Marketplace**
+2. Select **Add from link**
+3. Enter `https://github.com/fix-parrot/argon-one`
+4. Select **Integration** if the Marketplace asks for the type
+5. Open **Argon ONE** and select **Install**
+6. Finish the setup dialog
+
+### HACS (Home Assistant 2026.10 or older)
 
 1. Open HACS in Home Assistant
 2. Click **Integrations** → **⋮** → **Custom repositories**
@@ -69,15 +61,23 @@ ls /dev/i2c-1
 
 Copy the `custom_components/argon_one` folder to your Home Assistant
 `config/custom_components/` directory and restart.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
 ### Initial setup
 
+For a Marketplace install, the setup dialog opens after **Install**.
+
+For HACS and manual installs:
+
 1. Go to **Settings** → **Devices & Services** → **Add Integration**
 2. Search for **Argon ONE**
 3. Select your case type (Classic or Pi 5)
-4. The integration validates the I2C connection and creates the device
+4. The integration validates the I2C connection and creates the device with
+   the fan entity (and the Always ON switch on Classic cases)
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=argon_one)
 
 ### Temperature sensor (optional)
 
@@ -87,6 +87,9 @@ To enable preset modes, configure a temperature sensor:
 2. Select a temperature sensor entity
    (e.g., `sensor.system_monitor_processor_temperature`)
 3. Save — the integration reloads and preset modes become available on the fan
+
+Use a sensor with the **Temperature** device class that reports in °C. The
+integration reads any numeric state as °C.
 
 To disable presets, clear the sensor field and save.
 
@@ -101,8 +104,8 @@ The integration creates entities under a single **Argon ONE** device:
 
 ### Fan
 
-Controls the case fan speed as a percentage (0–100%). Turning on without
-specifying speed sets 10% (minimum working speed).
+Controls the case fan speed as a percentage (0–100%). Speeds below 10% do not
+spin the fan. Turning on without specifying speed sets 10%.
 
 When a temperature sensor is configured, the fan supports three preset modes:
 
@@ -112,9 +115,12 @@ When a temperature sensor is configured, the fan supports three preset modes:
 | **Default** | Balanced curve — starts at 50 °C, wider speed range |
 | **Performance** | Aggressive cooling — starts at 47 °C with higher speeds at each step |
 
-Selecting a preset activates automatic control: the fan speed adjusts in real
-time as temperature changes. Setting a manual speed or turning the fan off
-clears the active preset.
+A preset adjusts the speed in real time and decreases it only when the
+temperature drops more than 2 °C below a threshold (hysteresis). A manual speed
+change or `fan.turn_off` clears the preset. The fan restores its last speed,
+on/off state, and preset after a restart; an active preset recomputes the
+speed from the current temperature when the sensor is available. Preset curves
+are fixed; for a custom curve, set the speed manually from an automation.
 
 ### Switch (Classic only)
 
@@ -125,57 +131,18 @@ Toggles the power mode:
 
 Not available on Pi 5 cases — use the hardware jumper instead.
 
-## Services
+### Services
 
-The integration uses standard Home Assistant services (no custom services):
-
-| Service | Description |
-|---|---|
-| `fan.turn_on` | Turn on the fan (default 10%, or specify speed/preset) |
-| `fan.turn_off` | Turn off the fan (clears active preset) |
-| `fan.set_percentage` | Set fan speed 0–100% (clears active preset) |
-| `fan.set_preset_mode` | Activate a preset (silent, default, performance) |
-| `switch.turn_on` | Enable Always ON mode (Classic only) |
-| `switch.turn_off` | Set Default power mode (Classic only) |
-
-## Usage Examples
-
-### Activate a preset mode
-
-```yaml
-service: fan.set_preset_mode
-target:
-  entity_id: fan.argon_one_fan
-data:
-  preset_mode: silent
-```
-
-### Set manual speed
-
-```yaml
-service: fan.set_percentage
-target:
-  entity_id: fan.argon_one_fan
-data:
-  percentage: 50
-```
-
-### Enable Always ON on startup (Classic only)
-
-```yaml
-automation:
-  - alias: "Enable Always ON on startup"
-    trigger:
-      - platform: homeassistant
-        event: start
-    action:
-      - service: switch.turn_on
-        target:
-          entity_id: switch.argon_one_always_on
-```
+The integration uses standard Home Assistant services: `fan.turn_on`,
+`fan.turn_off`, `fan.set_percentage`, `fan.set_preset_mode`, `switch.turn_on`,
+and `switch.turn_off`. The `switch.argon_one_always_on` entity exists only on
+Classic cases (Pi 3/4). The integration has no custom services. See
+[Examples](docs/EXAMPLES.md) for YAML.
 
 ## Documentation
 
+- [Troubleshooting](docs/TROUBLESHOOTING.md) — I2C errors and preset problems
+- [Examples](docs/EXAMPLES.md) — services, dashboards, and automations
 - [Development guide](DEVELOPMENT.md) — setup, workflow, troubleshooting
 - [Contributing](CONTRIBUTING.md) — how to report bugs and submit changes
 - [Changelog](CHANGELOG.md) — version history
