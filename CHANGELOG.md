@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-22
+
 ### Added
 
 - Added integration categories and connectivity metadata to `manifest.json`
@@ -50,7 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - HACS integration support with custom repository installation
 - Temperature-based automation examples in documentation
 
-[unreleased]: https://github.com/fix-parrot/argon-one/compare/v0.4.0...HEAD
+[unreleased]: https://github.com/fix-parrot/argon-one/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/fix-parrot/argon-one/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/fix-parrot/argon-one/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/fix-parrot/argon-one/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/fix-parrot/argon-one/compare/v0.1.0...v0.2.0
